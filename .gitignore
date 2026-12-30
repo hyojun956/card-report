@@ -1,0 +1,7 @@
+# 카드 내역이 공개 저장소에 올라가지 않도록 아래 파일만 허용
+*
+!.gitignore
+!card.py
+!run.bat
+!release.ps1
+!분류규칙.csv
