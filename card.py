@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 DATA = Path(os.environ.get("CARDREPORT_DIR") or Path(os.environ["LOCALAPPDATA"]) / "CardReport")
 NONE = "미분류"
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 LATEST = "https://api.github.com/repos/hyojun956/card-report/releases/latest"
 
 
@@ -357,14 +357,14 @@ class Api:
         return {"files": self._store.view(), "settings": self._store.settings, "version": VERSION}
 
     def check(self):
-        """새 버전 번호. 인터넷이 안 되거나 최신이면 빈 글자."""
+        """새 버전 번호. 최신이면 빈 글자, 확인하지 못했으면 None."""
         self._found = None
         if getattr(sys, "frozen", False):
             try:
                 with fetch(LATEST, 10) as r:
                     self._found = newer(json.load(r))
             except Exception:
-                pass
+                return None
         return self._found[0] if self._found else ""
 
     def update(self):

@@ -29,12 +29,12 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline
 <div data-drag style="flex: none; user-select: none; display: flex; align-items: center; gap: 10px; height: 38px; padding-left: 14px; background: var(--bar); font-size: 13px">
 <svg aria-hidden="true" width="22" height="22" viewBox="0 0 64 64"><rect x="2.5" y="2.5" width="59" height="59" rx="12.8" fill="#3333A8"></rect><text x="32" y="{{ icon.y }}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="{{ icon.size }}" fill="#ffffff">{{ icon.text }}</text></svg>
 <span>{{ appName }}</span>
-<span style="flex: 1"><sc-if value="{{ files }}"><button type="button" onClick="{{ openFiles }}" style="height: 38px; padding: 0; border: 0; background: transparent; color: var(--dim); font-size: 13px">{{ files }}</button></sc-if><sc-if value="{{ newVer }}"><button type="button" onClick="{{ update }}" style="min-height: 26px; margin-left: 10px; padding: 0 12px; border: 0; border-radius: 8px; background: #4a4ad0; color: #ffffff; font-size: 13px; font-weight: 700">{{ newText }}</button></sc-if></span>
+<span style="flex: 1"><sc-if value="{{ files }}"><button type="button" onClick="{{ openFiles }}" style="height: 38px; padding: 0; border: 0; background: transparent; color: var(--dim); font-size: 13px">{{ files }}</button></sc-if></span>
 <button type="button" onClick="{{ flip }}" aria-label="{{ flipText }}" title="{{ flipText }}" style="margin-right: -10px; width: 32px; height: 38px; padding: 0; border: 0; background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center">
 <sc-if value="{{ isDark }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3"></circle><path d="M8 1v1.5M8 13.5V15M1 8h1.500M13.500 8H15M3 3l1.100 1.100M11.900 11.900L13 13M3 13l1.100-1.100M11.900 4.100L13 3"></path></svg></sc-if>
 <sc-if value="{{ isLight }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M13.500 9.800A6 6 0 0 1 6.200 2.500a6 6 0 1 0 7.300 7.300z"></path></svg></sc-if>
 </button>
-<button type="button" onClick="{{ openSet }}" aria-label="설정" title="설정" style="position: relative; margin-right: -17px; width: 32px; height: 38px; padding: 0; border: 0; background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button><div style="display: flex"><button type="button" class="wb" onClick="{{ winMin }}" aria-label="최소화" title="최소화"><svg aria-hidden="true" width="46" height="38" viewBox="0 0 46 38" fill="none" stroke="currentColor"><path d="M18 19.5h10"></path></svg></button><button type="button" class="wb" onClick="{{ winMax }}" aria-label="최대화" title="최대화"><svg aria-hidden="true" width="46" height="38" viewBox="0 0 46 38" fill="none" stroke="currentColor"><path d="M18.500 14.500h9v9h-9z"></path></svg></button><button type="button" class="wb x" onClick="{{ winClose }}" aria-label="닫기" title="닫기"><svg aria-hidden="true" width="46" height="38" viewBox="0 0 46 38" fill="none" stroke="currentColor"><path d="M18 14l10 10M28 14l-10 10"></path></svg></button></div>
+<button type="button" onClick="{{ openSet }}" aria-label="{{ setText }}" title="{{ setText }}" style="position: relative; margin-right: -17px; width: 32px; height: 38px; padding: 0; border: 0; background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center"><sc-if value="{{ newVer }}"><span style="position: absolute; top: 8px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--up)"></span></sc-if><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button><div style="display: flex"><button type="button" class="wb" onClick="{{ winMin }}" aria-label="최소화" title="최소화"><svg aria-hidden="true" width="46" height="38" viewBox="0 0 46 38" fill="none" stroke="currentColor"><path d="M18 19.5h10"></path></svg></button><button type="button" class="wb" onClick="{{ winMax }}" aria-label="최대화" title="최대화"><svg aria-hidden="true" width="46" height="38" viewBox="0 0 46 38" fill="none" stroke="currentColor"><path d="M18.500 14.500h9v9h-9z"></path></svg></button><button type="button" class="wb x" onClick="{{ winClose }}" aria-label="닫기" title="닫기"><svg aria-hidden="true" width="46" height="38" viewBox="0 0 46 38" fill="none" stroke="currentColor"><path d="M18 14l10 10M28 14l-10 10"></path></svg></button></div>
 </div>
 <sc-if value="{{ empty }}">
 <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding: 56px 64px">
@@ -164,7 +164,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline
 <thead><tr><sc-for list="{{ cols }}" as="h"><th scope="col" aria-sort="{{ h.aria }}" style="width: {{ h.w }}; text-align: {{ h.align }}">{{ h.name }}<button type="button" aria-label="{{ h.label }}" onClick="{{ h.open }}" style="min-width: 22px; min-height: 22px; margin-left: 4px; padding: 0 5px; border: 0; border-radius: 4px; background: {{ h.bg }}; color: {{ h.ink }}; font-size: 11px">{{ h.mark }}</button></th></sc-for></tr></thead>
 <tbody>
 <sc-for list="{{ detail }}" as="d">
-<tr><td style="color: var(--dim)">{{ d.when }}</td><td>{{ d.name }}</td><td><select aria-label="{{ d.aria }}" value="{{ d.cat }}" onChange="{{ d.set }}" style="min-height: 36px; padding: 0 8px; border-radius: 4px; border: 1px solid {{ d.border }}; background: var(--panel); color: var(--ink); font-size: 14px"><sc-for list="{{ cats }}" as="c"><option value="{{ c.id }}">{{ c.name }}</option></sc-for></select></td><td style="color: var(--dim)">{{ d.kind }}</td><td class="n" style="color: var(--dim)">{{ d.ben }}</td><td class="n" style="font-weight: 700; color: {{ d.ink }}">{{ d.amount }}</td></tr>
+<tr><td style="color: var(--dim)">{{ d.when }}</td><td>{{ d.name }}</td><td><select aria-label="{{ d.aria }}" value="{{ d.cat }}" onChange="{{ d.set }}" style="min-height: 36px; padding: 0 8px; border-radius: 4px; border: 1px solid {{ d.border }}; background: var(--panel); color: var(--ink); font-size: 14px"><sc-for list="{{ cats }}" as="c"><option value="{{ c.id }}">{{ c.name }}</option></sc-for><option value="+">+ 새 분류 추가</option></select></td><td style="color: var(--dim)">{{ d.kind }}</td><td class="n" style="color: var(--dim)">{{ d.ben }}</td><td class="n" style="font-weight: 700; color: {{ d.ink }}">{{ d.amount }}</td></tr>
 </sc-for>
 </tbody>
 <sc-if value="{{ showFee }}"><tfoot><tr class="fee"><th scope="row" colspan="5" style="text-align: left">수수료</th><td class="n">{{ fee }}</td></tr><tr><th scope="row" colspan="5" style="text-align: left">합계</th><td class="n">{{ total }}</td></tr></tfoot></sc-if>
@@ -213,8 +213,12 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline
 <sc-if value="{{ isName }}">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; background: var(--bg)">
 <svg aria-hidden="true" width="44" height="44" viewBox="0 0 64 64" style="flex: none"><rect x="2.5" y="2.5" width="59" height="59" rx="12.8" fill="#3333A8"></rect><text x="32" y="{{ icon.y }}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="{{ icon.size }}" fill="#ffffff">{{ icon.text }}</text></svg>
-<div style="flex: 1 1 140px; min-width: 0"><div style="font-size: 13px; color: var(--dim)">앱 이름과 아이콘</div><b style="overflow-wrap: anywhere">{{ appName }}</b><div style="font-size: 13px; color: var(--dim)">버전 {{ version }}</div></div>
+<div style="flex: 1 1 140px; min-width: 0"><div style="font-size: 13px; color: var(--dim)">앱 이름과 아이콘</div><b style="overflow-wrap: anywhere">{{ appName }}</b></div>
 <button type="button" onClick="{{ openBrand }}" style="min-height: 44px; padding: 0 18px; border-radius: 12px; font-size: 15px; border: 1px solid var(--edge); background: var(--panel); color: var(--ink)">이름 바꾸기</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; background: var(--bg)">
+<div style="flex: 1 1 140px; min-width: 0"><div style="font-size: 13px; color: var(--dim)">버전</div><b>{{ version }}</b><span role="status" style="margin-left: 10px; font-size: 14px; color: var(--dim)">{{ newNote }}</span></div>
+<button type="button" onClick="{{ update }}" style="min-height: 44px; padding: 0 18px; border-radius: 12px; font-size: 15px; border: 1px solid {{ newEdge }}; background: {{ newBg }}; color: {{ newInk }}">{{ newText }}</button>
 </div>
 </sc-if>
 <sc-if value="{{ isFiles }}">
@@ -272,6 +276,17 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline
 </div>
 </div>
 </sc-if>
+<sc-if value="{{ ask }}">
+<div style="position: absolute; z-index: 2; inset: 38px 0 0 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-label="새 분류 추가" style="box-sizing: border-box; width: 100%; max-width: 440px; padding: 24px; border-radius: 6px; border: 1px solid var(--edge); background: var(--panel); display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px">새 분류 추가</h2>
+<p style="margin: 0; color: var(--dim); font-size: 14px; overflow-wrap: anywhere"><b style="color: var(--ink)">{{ ask }}</b> 내역을 모두 이 분류로 옮깁니다.</p>
+<input id="cat" aria-label="새 분류 이름" maxlength="12" autocomplete="off" placeholder="예: 육아, 반려동물, 경조사" value="{{ newCat }}" onChange="{{ setNew }}" style="box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--edge); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 16px">
+<sc-if value="{{ catErr }}"><p role="alert" style="margin: 0; font-size: 14px; color: var(--up)">{{ catErr }}</p></sc-if>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" onClick="{{ closeAsk }}" style="min-height: 44px; padding: 0 18px; border-radius: 12px; font-size: 15px; border: 1px solid var(--edge); background: var(--panel); color: var(--ink)">취소</button><button type="button" onClick="{{ addCat }}" style="min-height: 44px; padding: 0 18px; border-radius: 12px; font-size: 15px; border: 0; background: #4a4ad0; color: #ffffff; font-weight: 700">추가</button></div>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{ fail }}"><div role="alert" style="position: absolute; z-index: 4; left: 50%; bottom: 24px; transform: translateX(-50%); box-sizing: border-box; max-width: 90%; padding: 12px 12px 12px 18px; border: 1px solid var(--up); border-radius: 12px; background: var(--panel); display: flex; align-items: center; gap: 14px"><span>{{ fail }}</span><button type="button" onClick="{{ failClose }}" style="min-height: 36px; padding: 0 18px; border-radius: 12px; font-size: 15px; border: 1px solid var(--edge); background: var(--panel); color: var(--ink); white-space: nowrap">닫기</button></div></sc-if>
 </div>
 </script>
@@ -309,7 +324,8 @@ catRows: s.cats.map((g) => { const put = (p) => c.setState({ cats: s.cats.map((x
 rename: (e) => { const name = e.target.value, v = name.trim(); put({ name }); c.setState({ catErr: !v ? '분류 이름을 입력하세요' : v === NONE || s.cats.some((x) => x.id !== g.id && x.name.trim() === v) ? '같은 이름의 분류가 있습니다' : '' }); },
 flip: () => put({ fixed: !g.fixed }), del: () => c.setState({ cats: s.cats.filter((x) => x.id !== g.id), catErr: '' }) }; }),
 newCat: s.newCat, catErr: s.catErr, setNew: (e) => c.setState({ newCat: e.target.value, catErr: '' }),
-addCat: () => { const v = s.newCat.trim(); if (!v) return c.setState({ catErr: '분류 이름을 입력하세요' }); if (v === NONE || s.cats.some((x) => x.name.trim() === v)) return c.setState({ catErr: '같은 이름의 분류가 있습니다' }); c.setState({ cats: [...s.cats, { id: 'c' + Date.now(), name: v, fixed: false }], newCat: '', catErr: '' }); },
+ask: s.ask, closeAsk: () => c.setState({ ask: '', newCat: '', catErr: '' }),
+addCat: () => { const v = s.newCat.trim(), id = 'c' + Date.now(); if (!v) return c.setState({ catErr: '분류 이름을 입력하세요' }); if (v === NONE || s.cats.some((x) => x.name.trim() === v)) return c.setState({ catErr: '같은 이름의 분류가 있습니다' }); c.setState({ cats: [...s.cats, { id, name: v, fixed: false }], newCat: '', catErr: '', ...(s.ask ? { ask: '', moved: { ...s.moved, [s.ask]: id } } : {}) }); },
 addOpen: !!s.added, openAdd: () => c.pick(), closeAdd: () => c.setState({ added: null }),
 ...(() => {
 const list = s.added || [], bad = list.filter((a) => !a.ok && !a.id).length;
@@ -323,8 +339,8 @@ put: async () => { const got = await c.call('place', a.id, a.ym, taken); if (got
 set: async (e) => { const ym = e.target.value; if (a.id) return put({ ym }); const got = await c.call('move', a.ym, ym); if (got && got.ok) { put({ ym, state: '읽음' }); c.take(got.files, ym); } else { c.setState({ fail: monthName(ym) + ' 명세서가 이미 있어 옮기지 않았습니다.' }); } } }; }),
 };
 })(),
-newVer: s.newVer, version: s.version, newText: s.updating ? '새 버전을 받는 중' : `v${s.newVer} 업데이트`,
-update: async () => { if (s.updating) return; c.setState({ updating: true, fail: '' }); await c.saved; const text = await c.call('update'); c.setState({ updating: false, fail: text || c.state.fail }); },
+newVer: s.newVer, version: s.version, setText: s.newVer ? '설정, 새 버전 있음' : '설정', newNote: s.newNote, newText: s.updating ? (s.newVer ? '받는 중' : '확인 중') : s.newVer ? `v${s.newVer} 업데이트` : '업데이트 확인', newEdge: s.newVer ? '#4a4ad0' : 'var(--edge)', newBg: s.newVer ? '#4a4ad0' : 'var(--panel)', newInk: s.newVer ? '#ffffff' : 'var(--ink)',
+update: async () => { if (s.updating) return; c.setState({ updating: true, fail: '', newNote: '' }); if (!s.newVer) return c.look(); await c.saved; const text = await c.call('update'); c.setState({ updating: false, fail: text || c.state.fail }); },
 fail: s.fail, failClose: () => c.setState({ fail: '' }), empty: !s.files.length, full: !!s.files.length,
 winMin: () => c.call('minimize'), winMax: () => c.call('maximize'), winClose: () => c.saved.then(() => c.call('close')),
 saveBrand: () => (/^[A-Z0-9가-힣]{1,3}$/.test(ini) ? c.setState({ dlg: false, brand: { set: true, ini, name: s.nm.trim() || auto } }) : c.setState({ err: '아이콘 글자는 영문·숫자·한글 1~3자로 입력하세요' })),
@@ -335,11 +351,12 @@ list = { current: null }; pane = { current: null }; chart = { current: null }; s
 constructor(files, set) {
 const cats = set.cats || CATS, off = (set.off || []).filter((m) => files.some((f) => f.ym === m));
 this.state = { files: fill(files), off: off.length < files.length ? off : [], theme: set.theme || 'light', chart: set.chart || 'bar', cats, moved: set.moved || {}, out: set.out || {}, brand: set.brand || { set: false, ini: '', name: '카드분석' },
-month: '', tab: 0, key: '', filter: '', filt: {}, from: null, sort: null, q: '', col: null, colQ: '', outOpen: false, outQ: '', canL: false, canR: false, set: false, setTab: 0, newCat: '', catErr: '', added: null, dlg: !(set.brand || {}).set, ini: '', nm: '', manual: false, err: '', fail: '', newVer: '', version: '', updating: false };
+month: '', tab: 0, key: '', filter: '', filt: {}, from: null, sort: null, q: '', col: null, colQ: '', outOpen: false, outQ: '', canL: false, canR: false, set: false, setTab: 0, newCat: '', catErr: '', ask: '', added: null, dlg: !(set.brand || {}).set, ini: '', nm: '', manual: false, err: '', fail: '', newVer: '', newNote: '', version: '', updating: false };
 this.state.month = this.months()[0] || '';
 }
 // 파이썬 호출. 실패하면 화면에 알린다
 async call(name, ...args) { try { return await pywebview.api[name](...args); } catch (e) { this.setState({ fail: '처리하지 못했습니다. 다시 시도하세요. (' + (e.message || e) + ')' }); return null; } }
+async look() { const v = await this.call('check'); this.setState({ updating: false, newVer: v || '', newNote: v ? '새 버전이 있습니다' : v === '' ? '최신 버전입니다' : '확인하지 못했습니다. 인터넷 연결을 확인하세요.' }); }
 async pick() { if (this.picking) return; this.picking = true; const got = await this.call('pick'); this.picking = false; if (!got || !got.results.length) return; const oks = got.results.filter((a) => a.ok).map((a) => a.ym).sort(); this.setState({ set: false, added: got.results.map((a) => ({ ...a, guess: a.ym })) }); this.take(got.files, oks.at(-1)); }
 // 바뀐 명세서를 받아 ym을 보여준다. 새로 넣은 달은 뺀 목록에서 되살린다
 take(files, ym) { const list = fill(files); let off = this.state.off.filter((m) => m !== ym && MONTHS.includes(m)); if (off.length >= list.length) off = []; const months = MONTHS.filter((m) => !off.includes(m)); this.setState({ files: list, off, filter: '', filt: {}, from: null, month: months.includes(ym) ? ym : months.includes(this.state.month) ? this.state.month : months[0] || '' }); }
@@ -458,10 +475,10 @@ outRows: list.map((t) => ({ on: t.out, day: t.date.slice(5), name: t.name, kind:
 };
 })(),
 noUnknown: s.tab === 3 && !unknown, hasDetail: s.tab === 2 || (s.tab === 3 && unknown > 0),
-note: !shown.length ? '맞는 내역이 없습니다.' : s.tab === 3 ? '분류를 고르면 같은 가맹점이 모두 그 분류로 옮겨지고 이 탭에서 빠집니다.' : '할부는 이번 회차 금액만, 해외 결제는 원화로 넣습니다. 체크카드는 청구액에 넣지 않습니다. 분류를 바꾸면 같은 가맹점에 모두 적용됩니다.',
+note: !shown.length ? '맞는 내역이 없습니다.' : s.tab === 3 ? '분류를 고르면 같은 가맹점이 모두 그 분류로 옮겨지고 이 탭에서 빠집니다. 맞는 분류가 없으면 목록 맨 아래에서 새로 추가하세요.' : '할부는 이번 회차 금액만, 해외 결제는 원화로 넣습니다. 체크카드는 청구액에 넣지 않습니다. 분류를 바꾸면 같은 가맹점에 모두 적용됩니다.',
 tabs: TABS.map(([name], i) => ({ name: i === 3 ? `${name} ${unknown}` : name, on: i === s.tab, line: i === s.tab ? 'var(--main)' : 'transparent', color: i === s.tab ? 'var(--ink)' : DIM, pick: () => this.setState({ tab: i, filter: '', filt: {}, from: null, q: '' }) })),
 tabName: TABS[s.tab][0].slice(0, -1), isGroup: !!field, rows, cats: [...s.cats.map((c) => ({ id: c.id, name: label(c.id) })), { id: NONE, name: NONE }], filter: s.filter && (s.key === 'cat' ? label(s.filter) : s.filter), clear: () => this.setState({ tab: 2, filter: '', filt: {}, from: null }), back: () => this.setState({ tab: s.from ?? 0, filter: '', filt: {}, from: null }), backText: TABS[s.from ?? 0][0] + ' 표로 돌아가기',
-detail: shown.map((t) => ({ when: t.date.slice(5), name: t.name, cat: t.cat, kind: t.kind, ben: t.ben ? won(t.ben) : '–', amount: (t.out ? '제외 ' : '') + won(t.amt), ink: t.skip ? DIM : 'var(--ink)', aria: t.name + ' 분류', border: t.cat === NONE ? UP : 'var(--edge)', set: (e) => this.setState({ moved: { ...s.moved, [t.name]: e.target.value } }) })),
+detail: shown.map((t) => ({ when: t.date.slice(5), name: t.name, cat: t.cat, kind: t.kind, ben: t.ben ? won(t.ben) : '–', amount: (t.out ? '제외 ' : '') + won(t.amt), ink: t.skip ? DIM : 'var(--ink)', aria: t.name + ' 분류', border: t.cat === NONE ? UP : 'var(--edge)', set: (e) => { if (e.target.value !== '+') return this.setState({ moved: { ...s.moved, [t.name]: e.target.value } }); this.setState({ ask: t.name, newCat: '', catErr: '' }); setTimeout(() => document.getElementById('cat')?.focus()); } })),
 };
 }
 }
@@ -514,8 +531,8 @@ addEventListener('mousemove', (e) => { if (held && e.buttons & 1 && Math.hypot(e
 addEventListener('mouseup', () => { held = null; });
 addEventListener('mousemove', (e) => { document.documentElement.style.cursor = e.clientY < 5 ? 'ns-resize' : ''; });
 addEventListener('dblclick', (e) => { if (e.target.closest('[data-drag]') && !e.target.closest('button')) app.call('maximize'); });
-addEventListener('keydown', (e) => { if (e.key !== 'Escape' || e.isComposing) return; const s = app.state; if (s.col) app.setState({ col: null }); else if (s.dlg && s.brand.set) app.setState({ dlg: false }); else if (!s.dlg) app.setState({ outOpen: false, set: false, added: null }); });
-const start = async () => { const got = await pywebview.api.state(); app = new Component(got.files, got.settings); app.state.version = got.version; draw(app); app.reveal(); const v = await app.call('check'); if (v) app.setState({ newVer: v }); };
+addEventListener('keydown', (e) => { if (e.isComposing) return; if (e.key === 'Enter' && e.target.id === 'cat') return app.renderVals().addCat(); if (e.key !== 'Escape') return; const s = app.state; if (s.ask) app.renderVals().closeAsk(); else if (s.col) app.setState({ col: null }); else if (s.dlg && s.brand.set) app.setState({ dlg: false }); else if (!s.dlg) app.setState({ outOpen: false, set: false, added: null }); });
+const start = async () => { const got = await pywebview.api.state(); app = new Component(got.files, got.settings); app.state.version = got.version; draw(app); app.reveal(); const v = await app.call('check'); if (v) app.setState({ newVer: v, newNote: '새 버전이 있습니다' }); };
 if (window.pywebview?.api?.state) start(); else addEventListener('pywebviewready', start);
 </script>
 </html>
