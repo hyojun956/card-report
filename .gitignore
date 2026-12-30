@@ -2,6 +2,7 @@
 *
 !.gitignore
 !card.py
-!run.bat
+!ui.html
+!requirements.txt
 !release.ps1
 !분류규칙.csv
