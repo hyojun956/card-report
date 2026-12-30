@@ -12,6 +12,9 @@ $icon = Join-Path $work "icon.ico"
 & $py card.py --icon $icon
 & $py -m PyInstaller --onefile --windowed --name CardReport --icon $icon --distpath dist --workpath $work --specpath $work --noconfirm --add-data "$rules;." --add-data "$PSScriptRoot\ui.html;." card.py
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
+$out = Join-Path $work "version.txt"
+Start-Process .\dist\CardReport.exe "--version", "`"$out`"" -Wait
+if ((Get-Content $out) -ne $Version) { throw "VERSION in card.py is not $Version" }
 $test = Start-Process .\dist\CardReport.exe --test -Wait -PassThru
 if ($test.ExitCode -ne 0) { throw "exe self-test failed" }
 if ($BuildOnly) { return }

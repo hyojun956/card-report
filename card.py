@@ -1,6 +1,6 @@
 """우리카드 이용대금명세서 분석. 화면은 ui.html, 이 파일은 명세서 읽기와 저장, 창을 맡는다.
 사용법: python card.py / python card.py --test / python card.py --icon <파일.ico>"""
-import ctypes, csv, json, os, re, subprocess, sys, tempfile, threading, winreg
+import ctypes, csv, hashlib, json, os, re, subprocess, sys, tempfile, threading, time, urllib.request, winreg
 from collections import Counter
 from ctypes import wintypes
 from datetime import date, datetime, timedelta
@@ -9,6 +9,8 @@ from pathlib import Path
 HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 DATA = Path(os.environ.get("CARDREPORT_DIR") or Path(os.environ["LOCALAPPDATA"]) / "CardReport")
 NONE = "미분류"
+VERSION = "2.1.0"
+LATEST = "https://api.github.com/repos/hyojun956/card-report/releases/latest"
 
 
 class Unreadable(Exception):
@@ -266,6 +268,45 @@ class Store:
         return True
 
 
+# ---------- 업데이트 ----------
+def fetch(url, timeout):
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "CardReport"}), timeout=timeout)
+
+
+def newer(release):
+    """새 버전이면 (버전, 주소, 해시). 해시가 없으면 받은 파일을 확인할 수 없어 알리지 않는다."""
+    number = lambda v: tuple(int(n) for n in re.findall(r"\d+", v))
+    asset = next((a for a in release["assets"] if a["name"] == "CardReport.exe"), {})
+    digest = asset.get("digest") or ""
+    if number(release["tag_name"]) > number(VERSION) and digest.startswith("sha256:"):
+        return release["tag_name"].lstrip("v"), asset["browser_download_url"], digest[7:]
+
+
+def swap(exe, data, digest):
+    """받은 파일이 온전할 때만 바꾼다. 실행 중인 exe는 지울 수 없어 이름을 바꿔 두고 다음 실행 때 지운다."""
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("받은 파일이 온전하지 않습니다")
+    new, old = exe.with_suffix(".new"), exe.with_suffix(".old")
+    new.write_bytes(data)
+    old.unlink(missing_ok=True)
+    exe.rename(old)
+    try:
+        new.rename(exe)
+    except OSError:
+        old.rename(exe)
+        raise
+
+
+def sweep(exe):
+    """업데이트가 남긴 이전 파일을 지운다. 이전 프로그램이 완전히 꺼질 때까지 잠시 기다린다."""
+    for _ in range(20):
+        try:
+            exe.with_suffix(".old").unlink(missing_ok=True)
+            return
+        except OSError:
+            time.sleep(0.5)
+
+
 # ---------- 창 ----------
 def brand_icon(text, path):
     from PIL import Image, ImageDraw, ImageFont
@@ -305,7 +346,7 @@ def no_caption(hwnd, msg, wp, lp, _id, _ref):
 
 class Api:
     def __init__(self, store):
-        self._store, self._window = store, None
+        self._store, self._window, self._found = store, None, None
 
     def _ui(self, fn):
         from System import Action
@@ -313,7 +354,32 @@ class Api:
         form.Invoke(Action(fn))
 
     def state(self):
-        return {"files": self._store.view(), "settings": self._store.settings, "today": date.today().isoformat()}
+        return {"files": self._store.view(), "settings": self._store.settings, "version": VERSION}
+
+    def check(self):
+        """새 버전 번호. 인터넷이 안 되거나 최신이면 빈 글자."""
+        self._found = None
+        if getattr(sys, "frozen", False):
+            try:
+                with fetch(LATEST, 10) as r:
+                    self._found = newer(json.load(r))
+            except Exception:
+                pass
+        return self._found[0] if self._found else ""
+
+    def update(self):
+        """성공하면 새 프로그램을 켜고 이 창을 닫는다. 실패하면 이유를 돌려준다."""
+        exe = Path(sys.executable)
+        try:
+            with fetch(self._found[1], 30) as r:
+                swap(exe, r.read(), self._found[2])
+        except PermissionError:
+            return "이 폴더에는 새 파일을 쓸 수 없습니다. CardReport.exe를 바탕 화면 같은 곳으로 옮긴 뒤 다시 누르세요."
+        except Exception as e:
+            return f"업데이트하지 못했습니다. 지금 버전은 그대로 쓸 수 있습니다. ({e})"
+        subprocess.Popen([str(exe), "--updated"], env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"})
+        self._window.destroy()
+        return ""
 
     def pick(self):
         import webview
@@ -405,13 +471,23 @@ def has_webview2():
     return False
 
 
-def main():
+def main(updated=False):
     mutex = ctypes.WinDLL("kernel32", use_last_error=True)
     keep = mutex.CreateMutexW(None, False, "CardReport-" + re.sub(r"\W", "_", str(DATA)))
-    if ctypes.get_last_error() == 183:
+    busy = ctypes.get_last_error() == 183
+    for _ in range(100 if updated else 0):  # 업데이트 직후에는 이전 창이 꺼지기를 기다린다
+        if not busy:
+            break
+        time.sleep(0.2)
+        mutex.CloseHandle(keep)
+        keep = mutex.CreateMutexW(None, False, "CardReport-" + re.sub(r"\W", "_", str(DATA)))
+        busy = ctypes.get_last_error() == 183
+    if busy:
         return message("카드분석이 이미 실행 중입니다.")
     if not has_webview2():
         return message("이 PC에 Microsoft Edge WebView2 런타임이 없어 실행할 수 없습니다.\n마이크로소프트 홈페이지에서 'WebView2 런타임'을 설치한 뒤 다시 실행하세요.")
+    if getattr(sys, "frozen", False):
+        threading.Thread(target=sweep, args=(Path(sys.executable),), daemon=True).start()
     import webview
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("CardReport")
     store = Store(DATA)
@@ -501,6 +577,19 @@ def test():
         export_xlsx(d / "out.xlsx", [{"title": "사용건별", "rows": [["가맹점", "금액"], ["=1+1", 100]]}])
         assert load_workbook(d / "out.xlsx").active["A2"].data_type == "s"
         brand_icon("GT", d / "i.ico")
+        exe, good = d / "CardReport.exe", hashlib.sha256(b"new").hexdigest()
+        exe.write_bytes(b"now")
+        try:
+            swap(exe, b"broken", good)
+            raise AssertionError("깨진 파일을 거르지 못함")
+        except ValueError:
+            assert exe.read_bytes() == b"now"
+        swap(exe, b"new", good)
+        assert exe.read_bytes() == b"new" and exe.with_suffix(".old").read_bytes() == b"now"
+        sweep(exe)
+        assert not exe.with_suffix(".old").exists() and not exe.with_suffix(".new").exists()
+    release = lambda tag, digest="sha256:ab": {"tag_name": tag, "assets": [{"name": "CardReport.exe", "browser_download_url": "u", "digest": digest}]}
+    assert newer(release("v99.0.0")) == ("99.0.0", "u", "ab") and not newer(release("v" + VERSION)) and not newer(release("v1.10.0")) and not newer(release("v99.0.0", None))
     assert classify("스타 벅스 강남점", load_rules()) == "식비" and (HERE / "ui.html").stat().st_size > 10000
     if sys.stdout:
         print("테스트 통과")
@@ -512,5 +601,7 @@ if __name__ == "__main__":
         test()
     elif arg == "--icon":
         brand_icon("카드", Path(sys.argv[2]))
+    elif arg == "--version":
+        Path(sys.argv[2]).write_text(VERSION)
     else:
-        main()
+        main(arg == "--updated")
