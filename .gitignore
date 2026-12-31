@@ -3,6 +3,9 @@
 !.gitignore
 !card.py
 !ui.html
+!common.js
+!web/
+!web/*.*
 !requirements.txt
 !release.ps1
 !분류규칙.csv

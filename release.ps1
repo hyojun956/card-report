@@ -10,7 +10,7 @@ if ($LASTEXITCODE -ne 0) { throw "pip failed" }
 $rules = (Get-ChildItem -Path $PSScriptRoot -Filter *.csv | Select-Object -First 1).FullName
 $icon = Join-Path $work "icon.ico"
 & $py card.py --icon $icon
-& $py -m PyInstaller --onefile --windowed --name CardReport --icon $icon --distpath dist --workpath $work --specpath $work --noconfirm --add-data "$rules;." --add-data "$PSScriptRoot\ui.html;." card.py
+& $py -m PyInstaller --onefile --windowed --name CardReport --icon $icon --distpath dist --workpath $work --specpath $work --noconfirm --add-data "$rules;." --add-data "$PSScriptRoot\ui.html;." --add-data "$PSScriptRoot\common.js;." card.py
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 $out = Join-Path $work "version.txt"
 Start-Process .\dist\CardReport.exe "--version", "`"$out`"" -Wait

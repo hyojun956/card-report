@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 DATA = Path(os.environ.get("CARDREPORT_DIR") or Path(os.environ["LOCALAPPDATA"]) / "CardReport")
 NONE = "미분류"
-VERSION = "2.3.0"
+VERSION = "2.4.0"
 LATEST = "https://api.github.com/repos/hyojun956/card-report/releases/latest"
 
 
@@ -430,6 +430,23 @@ class Api:
         subprocess.Popen(["explorer", "/select,", str(path)])
         return ""
 
+    def backup(self):
+        """휴대폰 웹앱(web/)이 읽는 파일."""
+        import webview
+        got = self._window.create_file_dialog(webview.FileDialog.SAVE, save_filename="카드분석 휴대폰용.json", file_types=("카드분석 파일 (*.json)",))
+        if not got:
+            return ""
+        path = Path(got if isinstance(got, str) else got[0])
+        path = path if path.suffix.lower() == ".json" else path.with_name(path.name + ".json")
+        with self._store.lock:
+            data = {"app": "CardReport", "files": self._store.files, "settings": {k: v for k, v in self._store.settings.items() if k != "size"}}
+        try:
+            write_json(path, data)
+        except OSError:
+            return "저장하지 못했습니다. 다른 폴더를 골라 다시 누르세요."
+        subprocess.Popen(["explorer", "/select,", str(path)])
+        return ""
+
     def minimize(self):
         self._window.minimize()
 
@@ -454,6 +471,12 @@ class Api:
 
     def grip(self):
         self._hold(12)  # HTTOP. 나머지 가장자리는 윈도우가 처리한다
+
+
+def page():
+    """창에는 파일 주소가 없어 함께 쓰는 스크립트를 본문에 끼워 넣는다."""
+    ui, common = ((HERE / n).read_text("utf-8") for n in ("ui.html", "common.js"))
+    return ui.replace('<script src="common.js"></script>', f"<script>{common}</script>")
 
 
 def message(text):
@@ -494,7 +517,7 @@ def main(updated=False):
     api, size = Api(store), store.settings.get("size") or {}
     brand = store.settings.get("brand") or {}
     dark = store.settings.get("theme") == "dark"
-    window = webview.create_window(brand.get("name") or "카드분석", html=(HERE / "ui.html").read_text("utf-8"), js_api=api,
+    window = webview.create_window(brand.get("name") or "카드분석", html=page(), js_api=api,
                                    width=size.get("w", 1200), height=size.get("h", 910), min_size=(860, 560),
                                    maximized=size.get("max", False), background_color="#16181d" if dark else "#ffffff")
     api._window = window
@@ -590,7 +613,7 @@ def test():
         assert not exe.with_suffix(".old").exists() and not exe.with_suffix(".new").exists()
     release = lambda tag, digest="sha256:ab": {"tag_name": tag, "assets": [{"name": "CardReport.exe", "browser_download_url": "u", "digest": digest}]}
     assert newer(release("v99.0.0")) == ("99.0.0", "u", "ab") and not newer(release("v" + VERSION)) and not newer(release("v1.10.0")) and not newer(release("v99.0.0", None))
-    assert classify("스타 벅스 강남점", load_rules()) == classify("동네커피 마트점", load_rules()) == "카페" and (HERE / "ui.html").stat().st_size > 10000
+    assert classify("스타 벅스 강남점", load_rules()) == classify("동네커피 마트점", load_rules()) == "카페" and "const opinion" in page()
     if sys.stdout:
         print("테스트 통과")
 
