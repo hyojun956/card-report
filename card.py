@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 DATA = Path(os.environ.get("CARDREPORT_DIR") or Path(os.environ["LOCALAPPDATA"]) / "CardReport")
 NONE = "미분류"
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 LATEST = "https://api.github.com/repos/hyojun956/card-report/releases/latest"
 
 
@@ -590,7 +590,7 @@ def test():
         assert not exe.with_suffix(".old").exists() and not exe.with_suffix(".new").exists()
     release = lambda tag, digest="sha256:ab": {"tag_name": tag, "assets": [{"name": "CardReport.exe", "browser_download_url": "u", "digest": digest}]}
     assert newer(release("v99.0.0")) == ("99.0.0", "u", "ab") and not newer(release("v" + VERSION)) and not newer(release("v1.10.0")) and not newer(release("v99.0.0", None))
-    assert classify("스타 벅스 강남점", load_rules()) == "식비" and (HERE / "ui.html").stat().st_size > 10000
+    assert classify("스타 벅스 강남점", load_rules()) == classify("동네커피 마트점", load_rules()) == "카페" and (HERE / "ui.html").stat().st_size > 10000
     if sys.stdout:
         print("테스트 통과")
 

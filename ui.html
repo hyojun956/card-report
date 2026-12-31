@@ -65,6 +65,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline
 </div>
 <div style="flex: 0 1 432px; min-width: 0; margin-left: auto">
 <div role="group" aria-label="그래프 모양" style="display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 4px">
+<button type="button" onClick="{{ openAll }}" style="min-height: 28px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 8px; background: transparent; color: var(--ink); font-size: 13px">전체</button>
 <button type="button" onClick="{{ latest }}" style="min-height: 28px; margin-right: 8px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 8px; background: transparent; color: var(--ink); font-size: 13px">이번 달</button>
 <sc-for list="{{ kinds }}" as="k">
 <button type="button" aria-pressed="{{ k.on }}" onClick="{{ k.pick }}" style="min-height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: {{ k.bg }}; color: {{ k.ink }}; font-size: 13px; font-weight: {{ k.weight }}">{{ k.name }}</button>
@@ -161,16 +162,17 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline
 <div style="display: flex; align-items: center; gap: 12px; height: 36px; padding: 8px 12px 0"><span style="font-size: 14px; color: var(--dim)">{{ found }}</span><sc-if value="{{ colOn }}"><button type="button" onClick="{{ colReset }}" style="min-height: 36px; padding: 0 18px; border-radius: 12px; font-size: 15px; border: 1px solid var(--edge); background: var(--panel); color: var(--ink)">필터·정렬 해제</button></sc-if></div>
 <div>
 <table class="t">
-<thead><tr><sc-for list="{{ cols }}" as="h"><th scope="col" aria-sort="{{ h.aria }}" style="width: {{ h.w }}; text-align: {{ h.align }}">{{ h.name }}<button type="button" aria-label="{{ h.label }}" onClick="{{ h.open }}" style="min-width: 22px; min-height: 22px; margin-left: 4px; padding: 0 5px; border: 0; border-radius: 4px; background: {{ h.bg }}; color: {{ h.ink }}; font-size: 11px">{{ h.mark }}</button></th></sc-for></tr></thead>
+<thead><tr><th scope="col" style="width: 36px; padding: 0"><button type="button" role="checkbox" aria-checked="{{ every.on }}" aria-label="{{ every.pickAria }}" onClick="{{ every.flip }}" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; background: transparent"><span style="box-sizing: border-box; width: 18px; height: 18px; border-radius: 4px; border: 1px solid {{ every.edge }}; background: {{ every.boxBg }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="11" height="9" viewBox="0 0 12 10" fill="none" stroke="{{ every.tick }}" stroke-width="2"><path d="{{ every.mark }}"></path></svg></span></button></th><sc-for list="{{ cols }}" as="h"><th scope="col" aria-sort="{{ h.aria }}" style="width: {{ h.w }}; text-align: {{ h.align }}">{{ h.name }}<button type="button" aria-label="{{ h.label }}" onClick="{{ h.open }}" style="min-width: 22px; min-height: 22px; margin-left: 4px; padding: 0 5px; border: 0; border-radius: 4px; background: {{ h.bg }}; color: {{ h.ink }}; font-size: 11px">{{ h.mark }}</button></th></sc-for></tr></thead>
 <tbody>
 <sc-for list="{{ detail }}" as="d">
-<tr><td style="color: var(--dim)">{{ d.when }}</td><td>{{ d.name }}</td><td><select aria-label="{{ d.aria }}" value="{{ d.cat }}" onChange="{{ d.set }}" style="min-height: 36px; padding: 0 8px; border-radius: 4px; border: 1px solid {{ d.border }}; background: var(--panel); color: var(--ink); font-size: 14px"><sc-for list="{{ cats }}" as="c"><option value="{{ c.id }}">{{ c.name }}</option></sc-for><option value="+">+ 새 분류 추가</option></select></td><td style="color: var(--dim)">{{ d.kind }}</td><td class="n" style="color: var(--dim)">{{ d.ben }}</td><td class="n" style="font-weight: 700; color: {{ d.ink }}">{{ d.amount }}</td></tr>
+<tr style="background: {{ d.rowBg }}"><td style="padding: 0"><button type="button" role="checkbox" aria-checked="{{ d.on }}" aria-label="{{ d.pickAria }}" onClick="{{ d.flip }}" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; background: transparent"><span style="box-sizing: border-box; width: 18px; height: 18px; border-radius: 4px; border: 1px solid {{ d.edge }}; background: {{ d.boxBg }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="11" height="9" viewBox="0 0 12 10" fill="none" stroke="{{ d.tick }}" stroke-width="2"><path d="{{ d.mark }}"></path></svg></span></button></td><td style="color: var(--dim)">{{ d.when }}</td><td>{{ d.name }}</td><td><select aria-label="{{ d.aria }}" value="{{ d.cat }}" onChange="{{ d.set }}" style="min-height: 36px; padding: 0 8px; border-radius: 4px; border: 1px solid {{ d.border }}; background: var(--panel); color: var(--ink); font-size: 14px"><sc-for list="{{ cats }}" as="c"><option value="{{ c.id }}">{{ c.name }}</option></sc-for><option value="+">+ 새 분류 추가</option></select></td><td style="color: var(--dim)">{{ d.kind }}</td><td class="n" style="color: var(--dim)">{{ d.ben }}</td><td class="n" style="font-weight: 700; color: {{ d.ink }}">{{ d.amount }}</td></tr>
 </sc-for>
 </tbody>
-<sc-if value="{{ showFee }}"><tfoot><tr class="fee"><th scope="row" colspan="5" style="text-align: left">수수료</th><td class="n">{{ fee }}</td></tr><tr><th scope="row" colspan="5" style="text-align: left">합계</th><td class="n">{{ total }}</td></tr></tfoot></sc-if>
+<sc-if value="{{ showFee }}"><tfoot><tr class="fee"><th scope="row" colspan="6" style="text-align: left">수수료</th><td class="n">{{ fee }}</td></tr><tr><th scope="row" colspan="6" style="text-align: left">합계</th><td class="n">{{ total }}</td></tr></tfoot></sc-if>
 </table>
 </div>
 <p style="margin: 12px; font-size: 13px; color: var(--dim)">{{ note }}</p>
+<sc-if value="{{ picks }}"><div role="group" aria-label="선택한 내역 분류 바꾸기" style="position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel); font-size: 15px"><b>{{ picks }}</b><span style="flex: 1; color: var(--dim); font-size: 13px">같은 가맹점은 함께 선택됩니다</span><select aria-label="선택한 내역의 분류" value="{{ bulk }}" onChange="{{ setBulk }}" style="min-height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--edge); background: var(--bg); color: var(--ink); font-size: 15px"><option value="">분류 고르기</option><sc-for list="{{ cats }}" as="c"><option value="{{ c.id }}">{{ c.name }}</option></sc-for><option value="+">+ 새 분류 추가</option></select><button type="button" onClick="{{ unpick }}" style="min-height: 40px; padding: 0 16px; border-radius: 12px; font-size: 15px; border: 1px solid var(--edge); background: var(--bg); color: var(--ink)">선택 해제</button></div></sc-if>
 </sc-if>
 </div>
 </div>
@@ -189,14 +191,36 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline
 </sc-if>
 </div>
 </sc-if>
+<sc-if value="{{ allOpen }}">
+<div style="position: absolute; z-index: 2; inset: 38px 0 0 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-label="전체 분석" style="box-sizing: border-box; width: 100%; max-width: 1120px; height: 100%; max-height: 820px; padding: 24px; border-radius: 6px; border: 1px solid var(--edge); background: var(--bg); display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 20px">전체 분석</h2><span style="flex: 1; color: var(--dim)">{{ aSpan }}</span>
+<sc-for list="{{ kinds }}" as="k"><button type="button" aria-pressed="{{ k.on }}" onClick="{{ k.pick }}" style="min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: {{ k.bg }}; color: {{ k.ink }}; font-size: 14px; font-weight: {{ k.weight }}">{{ k.name }}</button></sc-for>
+<button type="button" onClick="{{ closeAll }}" style="min-height: 36px; padding: 0 18px; border-radius: 12px; font-size: 15px; border: 0; background: #4a4ad0; color: #ffffff; font-weight: 700">닫기</button></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding-right: 12px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 40px"><sc-for list="{{ aFacts }}" as="f"><div><div style="font-size: 13px; color: var(--dim)">{{ f.name }}</div><div style="font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{ f.value }}</div><div style="font-size: 13px; color: var(--dim)">{{ f.note }}</div></div></sc-for></div>
+<div style="flex: none; overflow-x: auto"><div role="img" aria-label="월별 결제금액과 전월 대비 증감 그래프" style="position: relative; min-width: {{ aMin }}; display: flex; align-items: flex-end">
+<sc-if value="{{ isLine }}"><svg aria-hidden="true" viewBox="{{ aBox }}" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: 46px; width: 100%; height: 170px; pointer-events: none" fill="none" stroke="var(--main)" stroke-width="2" stroke-linejoin="round"><polyline vector-effect="non-scaling-stroke" points="{{ aLine }}"></polyline></svg></sc-if>
+<sc-for list="{{ aBars }}" as="m"><div style="flex: 1 0 48px; min-width: 0; text-align: center; font-size: 13px; line-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums"><div style="font-weight: 700">{{ m.text }}</div><div style="position: relative; height: {{ m.h }}; max-width: 56px; margin: 6px auto; border-radius: 6px 6px 0 0; background: {{ m.bar }}"><span style="position: absolute; left: 50%; top: 0; width: {{ m.dot }}; height: {{ m.dot }}; border-radius: 50%; transform: translate(-50%, -50%); background: var(--main)"></span></div><div>{{ m.label }}</div><div style="color: {{ m.color }}">{{ m.diff }}</div></div></sc-for>
+</div></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px 32px; align-items: start">
+<section><h3 style="padding: 0 0 6px; font-size: 16px; margin: 0">월별 증감</h3><table class="t"><thead><tr><th scope="col">결제월</th><th scope="col" class="n">건수</th><th scope="col" class="n">결제금액</th><th scope="col" class="n">전월 대비</th><th scope="col" class="n">증감률</th></tr></thead><tbody><sc-for list="{{ aMonths }}" as="x"><tr><th scope="row" style="text-align: left">{{ x.name }}</th><td class="n">{{ x.count }}</td><td class="n" style="font-weight: 700">{{ x.total }}</td><td class="n" style="color: {{ x.color }}">{{ x.diff }}</td><td class="n" style="color: {{ x.color }}">{{ x.rate }}</td></tr></sc-for></tbody></table></section>
+<div style="display: flex; flex-direction: column; gap: 28px">
+<section><h3 style="padding: 0 0 6px; font-size: 16px; margin: 0">분류별 합계</h3><table class="t"><thead><tr><th scope="col" style="width: 32%">분류</th><th scope="col">비중</th><th scope="col" class="n" style="width: 22%">합계</th><th scope="col" class="n" style="width: 20%">월평균</th></tr></thead><tbody><sc-for list="{{ aCats }}" as="x"><tr><th scope="row" style="text-align: left; max-width: 140px; overflow: hidden; text-overflow: ellipsis">{{ x.name }}</th><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1"><div style="height: 10px; width: {{ x.pct }}; background: var(--main)"></div></div><span style="width: 46px; text-align: right; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums">{{ x.share }}</span></div></td><td class="n" style="font-weight: 700">{{ x.total }}</td><td class="n" style="color: var(--dim)">{{ x.avg }}</td></tr></sc-for></tbody></table></section>
+<section><h3 style="padding: 0 0 6px; font-size: 16px; margin: 0">가맹점 상위 10곳</h3><table class="t"><thead><tr><th scope="col" style="width: 32%">가맹점</th><th scope="col">비중</th><th scope="col" class="n" style="width: 22%">합계</th><th scope="col" class="n" style="width: 20%">월평균</th></tr></thead><tbody><sc-for list="{{ aShops }}" as="x"><tr><th scope="row" style="text-align: left; max-width: 140px; overflow: hidden; text-overflow: ellipsis">{{ x.name }}</th><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1"><div style="height: 10px; width: {{ x.pct }}; background: var(--main)"></div></div><span style="width: 46px; text-align: right; font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums">{{ x.share }}</span></div></td><td class="n" style="font-weight: 700">{{ x.total }}</td><td class="n" style="color: var(--dim)">{{ x.avg }}</td></tr></sc-for></tbody></table></section>
+</div></div>
+<p style="margin: 0; font-size: 13px; color: var(--dim)">수수료를 넣고, 제외한 내역과 체크카드는 뺀 금액입니다. 바로 앞달 파일이 없으면 증감은 –로 나옵니다.</p>
+</div></div></div>
+</sc-if>
 <sc-if value="{{ outOpen }}">
 <div style="position: absolute; z-index: 2; inset: 38px 0 0 0; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 16px">
 <div role="dialog" aria-label="결제금액에서 제외할 항목" style="box-sizing: border-box; width: 100%; max-width: 640px; padding: 24px; border-radius: 6px; border: 1px solid var(--edge); background: var(--panel); display: flex; flex-direction: column; gap: 14px">
 <h2 style="margin: 0; font-size: 20px">{{ month }} 결제금액에서 제외할 항목</h2>
-<input type="search" aria-label="제외할 가맹점 검색" placeholder="가맹점 검색" value="{{ outQ }}" onChange="{{ setOutQ }}" style="box-sizing: border-box; width: 100%; min-height: 36px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--edge); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 15px">
+<div style="display: flex; gap: 4px; border-bottom: 1px solid var(--line)"><sc-for list="{{ outTabs }}" as="ot"><button type="button" aria-pressed="{{ ot.on }}" onClick="{{ ot.pick }}" style="min-height: 40px; padding: 0 14px; border: 0; border-bottom: 3px solid {{ ot.line }}; background: transparent; color: {{ ot.color }}; font-size: 15px; font-weight: 700">{{ ot.name }}</button></sc-for></div>
+<input type="search" aria-label="{{ outHint }}" placeholder="{{ outHint }}" value="{{ outQ }}" onChange="{{ setOutQ }}" style="box-sizing: border-box; width: 100%; min-height: 36px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--edge); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 15px">
 <div style="height: 400px; overflow-y: auto; border-top: 1px solid var(--line)">
 <sc-for list="{{ outRows }}" as="o">
-<button type="button" role="checkbox" aria-checked="{{ o.on }}" onClick="{{ o.flip }}" style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px 0 4px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 15px; text-align: left"><span style="flex: none; box-sizing: border-box; width: 20px; height: 20px; border-radius: 4px; border: 1px solid {{ o.edge }}; background: {{ o.bg }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="{{ o.tick }}" stroke-width="2"><path d="M1 5l3.500 3.500L11 1"></path></svg></span><span style="width: 48px; color: var(--dim); font-variant-numeric: tabular-nums">{{ o.day }}</span><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ o.name }}</span><span style="color: var(--dim); font-size: 14px">{{ o.kind }}</span><b style="width: 90px; text-align: right; font-variant-numeric: tabular-nums">{{ o.amount }}</b></button>
+<button type="button" role="checkbox" aria-checked="{{ o.on }}" onClick="{{ o.flip }}" style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 12px 0 4px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 15px; text-align: left"><span style="flex: none; box-sizing: border-box; width: 20px; height: 20px; border-radius: 4px; border: 1px solid {{ o.edge }}; background: {{ o.bg }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="{{ o.tick }}" stroke-width="2"><path d="{{ o.mark }}"></path></svg></span><sc-if value="{{ o.day }}"><span style="width: 48px; color: var(--dim); font-variant-numeric: tabular-nums">{{ o.day }}</span></sc-if><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ o.name }}</span><span style="color: var(--dim); font-size: 14px">{{ o.kind }}</span><b style="width: 90px; text-align: right; font-variant-numeric: tabular-nums">{{ o.amount }}</b></button>
 </sc-for>
 <sc-if value="{{ outNone }}"><p style="margin: 16px 4px">맞는 내역이 없습니다.</p></sc-if>
 </div>
@@ -293,6 +317,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline
 <script>
 // 파이썬이 넘긴 명세서. 최근 결제월이 앞
 let DATA = [], MONTHS = [], FEE = {}, FILES = [];
+// 직접 정한 분류를 배운다. 지점 이름과 달마다 바뀌는 건수를 뗀 이름이 같거나, 배운 이름 뒤에 말이 더 붙은 가맹점은 같은 분류로 본다. 서로 다르게 정한 이름은 쓰지 않는다
+const plain = (name) => { const w = name.normalize('NFKC').toUpperCase().replace(/^(\(주\)|주식회사)\s*/, '').replace(/\s*\d+건$/, '').trim().split(/\s+/); if (w.length > 1 && /점$/.test(w.at(-1)) && !/(상|서|백화|음식|편의|반|주|면세|전문|할인|매)점$/.test(w.at(-1))) w.pop(); return w; };
+const learn = (moved, find) => { const map = new Map(); for (const [name, id] of Object.entries(moved)) { const key = plain(name).join(' '), cat = find(id); if (key.length < 2 || !cat || cat === NONE) continue; map.set(key, map.has(key) && map.get(key) !== cat ? null : cat); } return (name) => { const w = plain(name); for (let i = w.length; i; i--) { const key = w.slice(0, i).join(' '); if (map.has(key)) return map.get(key); } return null; }; };
 const fill = (files) => { DATA = files.flatMap((f) => f.rows); MONTHS = files.map((f) => f.ym); FEE = Object.fromEntries(files.map((f) => [f.ym, f.fee])); FILES = files.map((f) => ({ ym: f.ym, name: f.name, count: f.rows.length })); return FILES; };
 const shift = (ym, n) => { const k = +ym.slice(0, 4) * 12 + +ym.slice(5) - 1 + n; return Math.floor(k / 12) + '-' + String((k % 12) + 1).padStart(2, '0'); };
 const monthName = (ym) => ym.slice(0, 4) + '년 ' + +ym.slice(5) + '월';
@@ -301,7 +328,7 @@ const UP = 'var(--up)', DOWN = 'var(--down)', DIM = 'var(--dim)';
 const won = (n) => n.toLocaleString('ko-KR');
 const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + won(Math.abs(n));
 const tone = (n) => (n > 0 ? UP : n < 0 ? DOWN : DIM);
-const CATS = ['관리비', '통신·구독', '식비', '편의점·마트', '의류', '쇼핑', '교통·차량', '의료'].map((name) => ({ id: name, name, fixed: name === '관리비' || name === '통신·구독' }));
+const CATS = ['관리비', '통신·구독', '식비', '카페', '편의점·마트', '의류', '쇼핑', '교통·차량', '의료'].map((name) => ({ id: name, name, fixed: name === '관리비' || name === '통신·구독' }));
 const NONE = '미분류';
 const icon = (t) => { const size = t.length >= 3 ? 24 : t.length === 2 ? 31 : 38; return { text: t || '?', size, y: 32 + size * 0.36 }; };
 const initials = (n) => { const w = n.split(/\s+/).map((x) => x.replace(/[^A-Za-z0-9가-힣]/g, '')).filter(Boolean); return (w.length === 1 ? w[0].slice(0, 2) : w.map((x) => x[0]).join('').slice(0, 3)).toUpperCase(); };
@@ -325,7 +352,7 @@ rename: (e) => { const name = e.target.value, v = name.trim(); put({ name }); c.
 flip: () => put({ fixed: !g.fixed }), del: () => c.setState({ cats: s.cats.filter((x) => x.id !== g.id), catErr: '' }) }; }),
 newCat: s.newCat, catErr: s.catErr, setNew: (e) => c.setState({ newCat: e.target.value, catErr: '' }),
 ask: s.ask, closeAsk: () => c.setState({ ask: '', newCat: '', catErr: '' }),
-addCat: () => { const v = s.newCat.trim(), id = 'c' + Date.now(); if (!v) return c.setState({ catErr: '분류 이름을 입력하세요' }); if (v === NONE || s.cats.some((x) => x.name.trim() === v)) return c.setState({ catErr: '같은 이름의 분류가 있습니다' }); c.setState({ cats: [...s.cats, { id, name: v, fixed: false }], newCat: '', catErr: '', ...(s.ask ? { ask: '', moved: { ...s.moved, [s.ask]: id } } : {}) }); },
+addCat: () => { const v = s.newCat.trim(), id = 'c' + Date.now(); if (!v) return c.setState({ catErr: '분류 이름을 입력하세요' }); if (v === NONE || s.cats.some((x) => x.name.trim() === v)) return c.setState({ catErr: '같은 이름의 분류가 있습니다' }); c.setState({ cats: [...s.cats, { id, name: v, fixed: false }], newCat: '', catErr: '', ...(s.ask ? { ask: '', picked: [], moved: { ...s.moved, ...Object.fromEntries(s.askFor.map((n) => [n, id])) } } : {}) }); },
 addOpen: !!s.added, openAdd: () => c.pick(), closeAdd: () => c.setState({ added: null }),
 ...(() => {
 const list = s.added || [], bad = list.filter((a) => !a.ok && !a.id).length;
@@ -351,7 +378,7 @@ list = { current: null }; pane = { current: null }; chart = { current: null }; s
 constructor(files, set) {
 const cats = set.cats || CATS, off = (set.off || []).filter((m) => files.some((f) => f.ym === m));
 this.state = { files: fill(files), off: off.length < files.length ? off : [], theme: set.theme || 'light', chart: set.chart || 'bar', cats, moved: set.moved || {}, out: set.out || {}, brand: set.brand || { set: false, ini: '', name: '카드분석' },
-month: '', tab: 0, key: '', filter: '', filt: {}, from: null, sort: null, q: '', col: null, colQ: '', outOpen: false, outQ: '', canL: false, canR: false, set: false, setTab: 0, newCat: '', catErr: '', ask: '', added: null, dlg: !(set.brand || {}).set, ini: '', nm: '', manual: false, err: '', fail: '', newVer: '', newNote: '', version: '', updating: false };
+month: '', tab: 0, key: '', filter: '', filt: {}, from: null, sort: null, q: '', col: null, colQ: '', outOpen: false, outQ: '', outTab: 0, allOpen: false, canL: false, canR: false, set: false, setTab: 0, newCat: '', catErr: '', ask: '', askFor: [], picked: [], added: null, dlg: !(set.brand || {}).set, ini: '', nm: '', manual: false, err: '', fail: '', newVer: '', newNote: '', version: '', updating: false };
 this.state.month = this.months()[0] || '';
 }
 // 파이썬 호출. 실패하면 화면에 알린다
@@ -387,9 +414,9 @@ componentWillUnmount() { this.stop(); }
 renderVals() {
 const s = this.state;
 if (!s.files.length) return brandVals(this);
-const months = this.months(), known = new Set(s.cats.map((c) => c.id));
+const months = this.months(), find = (id) => (id === NONE ? NONE : (s.cats.find((c) => c.id === id) || s.cats.find((c) => c.name.trim() === id))?.id), taught = learn(s.moved, find);
 const label = (id) => (id === NONE ? NONE : s.cats.find((c) => c.id === id)?.name.trim() || '이름 없음');
-const all = DATA.filter((t) => months.includes(t.ym)).map((t) => { const id = s.moved[t.name] ?? t.cat; const out = !!s.out[t.id]; return { ...t, cat: known.has(id) ? id : NONE, out, skip: t.chk || out }; });
+const all = DATA.filter((t) => months.includes(t.ym)).map((t) => { const id = find(s.moved[t.name] ?? taught(t.name) ?? t.cat); const out = !!s.out[t.id]; return { ...t, cat: id || NONE, out, skip: t.chk || out }; });
 const cur = all.filter((t) => t.ym === s.month);
 const prevM = shift(s.month, -1);
 const lab = (ym) => (ym ? +ym.slice(5) + '월' : '전월');
@@ -425,6 +452,10 @@ const val = { date: (t) => t.date.slice(5), name: (t) => t.name, cat: (t) => lab
 const filtOn = Object.keys(s.filt).length > 0;
 const shown = base.filter((t) => Object.entries(s.filt).every(([k, l]) => l.includes(val[k](t))));
 if (s.sort) { const { key, dir } = s.sort, get = key === 'date' ? (t) => t.date : val[key]; shown.sort((a, b) => { const x = get(a), y = get(b); return (typeof x === 'number' ? x - y : x.localeCompare(y, 'ko')) * dir; }); }
+// 분류는 가맹점마다 하나라서 선택도 가맹점 단위이고, 지금 보이는 내역에만 적용한다
+const names = [...new Set(shown.map((t) => t.name))], picked = names.filter((n) => s.picked.includes(n));
+const check = (some, all, pickAria, flip) => ({ on: all ? 'true' : some ? 'mixed' : 'false', pickAria, flip, edge: some ? '#4a4ad0' : 'var(--edge)', boxBg: some ? '#4a4ad0' : 'transparent', tick: some ? '#ffffff' : 'transparent', mark: some && !all ? 'M1 5h10' : 'M1 5l3.500 3.500L11 1' });
+const move = (list, id) => { if (id !== '+') return this.setState({ picked: [], moved: { ...s.moved, ...Object.fromEntries(list.map((n) => [n, id])) } }); this.setState({ ask: list.length > 1 ? `${list[0]} 외 ${list.length - 1}곳` : list[0], askFor: list, newCat: '', catErr: '' }); setTimeout(() => document.getElementById('cat')?.focus()); };
 const COLS = [['date', '이용일', '13%'], ['name', '가맹점', '26%'], ['cat', '분류', '17%'], ['kind', '결제 방식', '17%'], ['ben', '할인', '11%'], ['amt', '금액', '16%']];
 const setSort = (key, dir) => this.setState({ sort: s.sort && s.sort.key === key && s.sort.dir === dir ? null : { key, dir } });
 const setFilt = (key, list, full) => { const filt = { ...s.filt }; if (list && list.length !== full) filt[key] = list; else delete filt[key]; this.setState({ filt }); };
@@ -466,25 +497,48 @@ trend: pts.map(({ ym, v }) => { const on = ym === s.month; return { label: (ym.e
 })(),
 count: cur.filter((t) => !t.skip).length, benefit: won(cur.reduce((a, t) => a + (t.skip ? 0 : t.ben), 0)), check: won(cur.reduce((a, t) => a + (t.chk && !t.out ? t.amt : 0), 0)),
 ...(() => {
-const mine = cur.filter((t) => !t.chk), gone = mine.filter((t) => t.out), oq = s.outQ.trim().toLowerCase(), list = mine.filter((t) => t.name.toLowerCase().includes(oq));
+const mine = cur.filter((t) => !t.chk), gone = mine.filter((t) => t.out), oq = s.outQ.trim().toLowerCase();
+const outKey = ['', 'cat', 'name'][s.outTab], groups = (outKey ? [...new Set(mine.map((t) => t[outKey]))].map((id) => mine.filter((t) => t[outKey] === id)) : mine.map((t) => [t])).map((l) => ({ l, name: outKey === 'cat' ? label(l[0].cat) : l[0].name, n: l.reduce((a, t) => a + t.amt, 0), gone: l.filter((t) => t.out).length }));
+if (outKey) groups.sort((a, b) => b.n - a.n);
+const list = groups.filter((g) => g.name.toLowerCase().includes(oq));
 return {
-outOpen: s.outOpen, openOut: () => this.setState({ outOpen: true, outQ: '' }), closeOut: () => this.setState({ outOpen: false }), outQ: s.outQ, setOutQ: (e) => this.setState({ outQ: e.target.value }),
+outOpen: s.outOpen, openOut: () => this.setState({ outOpen: true, outQ: '', outTab: 0 }), outHint: s.outTab === 1 ? '분류 검색' : '가맹점 검색',
+outTabs: ['건별', '분류별', '가맹점별'].map((name, i) => ({ name, on: s.outTab === i, line: s.outTab === i ? '#4a4ad0' : 'transparent', color: s.outTab === i ? 'var(--ink)' : 'var(--dim)', pick: () => this.setState({ outTab: i, outQ: '' }) })), closeOut: () => this.setState({ outOpen: false }), outQ: s.outQ, setOutQ: (e) => this.setState({ outQ: e.target.value }),
 outText: gone.length ? `제외 ${gone.length}건` : '제외', outCount: gone.length, outSum: won(gone.reduce((a, t) => a + t.amt, 0)), outNone: !list.length,
 outClear: () => this.setState({ out: { ...s.out, ...Object.fromEntries(gone.map((t) => [t.id, false])) } }),
-outRows: list.map((t) => ({ on: t.out, day: t.date.slice(5), name: t.name, kind: t.kind, amount: won(t.amt), edge: t.out ? '#4a4ad0' : 'var(--edge)', bg: t.out ? '#4a4ad0' : 'transparent', tick: t.out ? '#ffffff' : 'transparent', flip: () => this.setState({ out: { ...s.out, [t.id]: !t.out } }) })),
+outRows: list.map((g) => { const all = g.gone === g.l.length, some = g.gone > 0; return { on: all ? 'true' : some ? 'mixed' : 'false', day: outKey ? '' : g.l[0].date.slice(5), name: g.name, kind: outKey ? (some && !all ? `${g.l.length}건 중 ${g.gone}건 제외` : `${g.l.length}건`) : g.l[0].kind, amount: won(g.n), mark: some && !all ? 'M1 5h10' : 'M1 5l3.500 3.500L11 1', edge: some ? '#4a4ad0' : 'var(--edge)', bg: some ? '#4a4ad0' : 'transparent', tick: some ? '#ffffff' : 'transparent', flip: () => this.setState({ out: { ...s.out, ...Object.fromEntries(g.l.map((t) => [t.id, !all])) } }) }; }),
+};
+})(),
+...(() => {
+if (!s.allOpen) return { allOpen: false, openAll: () => this.setState({ allOpen: true }) };
+const use = all.filter((t) => !t.skip), span = [...months].reverse(), full = (ym) => ym.slice(0, 4) + '년 ' + lab(ym);
+const pts = span.map((ym) => { const l = use.filter((t) => t.ym === ym), v = sum(l) + FEE[ym]; return { ym, v, count: l.length }; });
+pts.forEach((p) => { const b = pts.find((x) => x.ym === shift(p.ym, -1)); p.d = b ? p.v - b.v : null; p.r = b && b.v ? ((p.d / b.v) * 100).toFixed(1) : null; });
+const whole = pts.reduce((a, p) => a + p.v, 0), mean = (n) => won(Math.round(n / pts.length)), top = Math.max(1, ...pts.map((p) => p.v)), H = (v) => Math.max(0, Math.round((v / top) * 160)), hi = pts.reduce((a, p) => (p.v > a.v ? p : a)), lo = pts.reduce((a, p) => (p.v < a.v ? p : a)), man = (n) => Math.round(n / 10000);
+const rank = (key) => [...new Set(use.map((t) => t[key]))].map((id) => { const l = use.filter((t) => t[key] === id); return { name: key === 'cat' ? label(id) : id, n: sum(l) }; });
+const table = (l) => { l.sort((a, b) => b.n - a.n); const bar = bars(l.map((r) => r.n), whole); return l.map((r) => ({ name: r.name, total: won(r.n), avg: mean(r.n), ...bar(r.n) })); };
+const isLine = s.chart === 'line', feeSum = fees(months);
+return {
+allOpen: true, closeAll: () => this.setState({ allOpen: false }), aSpan: pts.length > 1 ? `${full(span[0])} ~ ${full(span.at(-1))}, ${pts.length}개월` : full(span[0]),
+aFacts: [['총 결제금액', whole, `${use.length}건`], ['월평균', Math.round(whole / pts.length), `${pts.length}개월 기준`], ['가장 많이 쓴 달', hi.v, full(hi.ym)], ['가장 적게 쓴 달', lo.v, full(lo.ym)]].map(([name, n, note]) => ({ name, value: won(n) + '원', note })),
+aMin: pts.length * 48 + 'px', aBox: `0 0 ${pts.length} 170`, aLine: pts.map((p, i) => `${i + 0.5},${170 - H(p.v)}`).join(' '),
+aBars: pts.map((p, i) => ({ text: man(p.v) + '만', h: H(p.v) + 'px', bar: isLine ? 'transparent' : p.ym === s.month ? '#4a4ad0' : 'var(--soft)', dot: isLine ? '8px' : '0px', label: (!i || p.ym.endsWith('-01') ? p.ym.slice(2, 4) + '.' : '') + lab(p.ym), diff: p.d === null ? '–' : signed(man(p.d)) + (man(p.d) ? '만' : ''), color: p.d === null ? DIM : tone(p.d) })),
+aMonths: [...pts].reverse().map((p) => ({ name: full(p.ym), count: p.count, total: won(p.v), diff: p.d === null ? '–' : signed(p.d), rate: p.r === null ? '–' : (p.r > 0 ? '+' : p.r < 0 ? '−' : '') + Math.abs(p.r).toFixed(1) + '%', color: p.d === null ? DIM : tone(p.d) })),
+aCats: table([...rank('cat'), ...(feeSum ? [{ name: '수수료', n: feeSum }] : [])]), aShops: table(rank('name')).slice(0, 10),
 };
 })(),
 noUnknown: s.tab === 3 && !unknown, hasDetail: s.tab === 2 || (s.tab === 3 && unknown > 0),
-note: !shown.length ? '맞는 내역이 없습니다.' : s.tab === 3 ? '분류를 고르면 같은 가맹점이 모두 그 분류로 옮겨지고 이 탭에서 빠집니다. 맞는 분류가 없으면 목록 맨 아래에서 새로 추가하세요.' : '할부는 이번 회차 금액만, 해외 결제는 원화로 넣습니다. 체크카드는 청구액에 넣지 않습니다. 분류를 바꾸면 같은 가맹점에 모두 적용됩니다.',
+note: !shown.length ? '맞는 내역이 없습니다.' : s.tab === 3 ? '분류를 고르면 같은 가맹점과 다른 지점이 모두 그 분류로 옮겨지고, 다음 명세서에도 그대로 적용됩니다. 맞는 분류가 없으면 목록 맨 아래에서 새로 추가하세요.' : '할부는 이번 회차 금액만, 해외 결제는 원화로 넣습니다. 체크카드는 청구액에 넣지 않습니다. 분류를 바꾸면 같은 가맹점과 다른 지점에 모두 적용되고, 다음 명세서에도 그대로 적용됩니다.',
 tabs: TABS.map(([name], i) => ({ name: i === 3 ? `${name} ${unknown}` : name, on: i === s.tab, line: i === s.tab ? 'var(--main)' : 'transparent', color: i === s.tab ? 'var(--ink)' : DIM, pick: () => this.setState({ tab: i, filter: '', filt: {}, from: null, q: '' }) })),
 tabName: TABS[s.tab][0].slice(0, -1), isGroup: !!field, rows, cats: [...s.cats.map((c) => ({ id: c.id, name: label(c.id) })), { id: NONE, name: NONE }], filter: s.filter && (s.key === 'cat' ? label(s.filter) : s.filter), clear: () => this.setState({ tab: 2, filter: '', filt: {}, from: null }), back: () => this.setState({ tab: s.from ?? 0, filter: '', filt: {}, from: null }), backText: TABS[s.from ?? 0][0] + ' 표로 돌아가기',
-detail: shown.map((t) => ({ when: t.date.slice(5), name: t.name, cat: t.cat, kind: t.kind, ben: t.ben ? won(t.ben) : '–', amount: (t.out ? '제외 ' : '') + won(t.amt), ink: t.skip ? DIM : 'var(--ink)', aria: t.name + ' 분류', border: t.cat === NONE ? UP : 'var(--edge)', set: (e) => { if (e.target.value !== '+') return this.setState({ moved: { ...s.moved, [t.name]: e.target.value } }); this.setState({ ask: t.name, newCat: '', catErr: '' }); setTimeout(() => document.getElementById('cat')?.focus()); } })),
+every: check(picked.length > 0, picked.length === names.length, '보이는 내역 모두 선택', () => this.setState({ picked: picked.length === names.length ? [] : names })), picks: picked.length ? `${shown.filter((t) => picked.includes(t.name)).length}건 선택` : '', bulk: '', setBulk: (e) => { if (e.target.value) move(picked, e.target.value); }, unpick: () => this.setState({ picked: [] }),
+detail: shown.map((t) => ({ when: t.date.slice(5), name: t.name, cat: t.cat, kind: t.kind, ben: t.ben ? won(t.ben) : '–', amount: (t.out ? '제외 ' : '') + won(t.amt), ink: t.skip ? DIM : 'var(--ink)', aria: t.name + ' 분류', border: t.cat === NONE ? UP : 'var(--edge)', set: (e) => move([t.name], e.target.value), rowBg: picked.includes(t.name) ? 'var(--panel)' : 'transparent', ...check(picked.includes(t.name), picked.includes(t.name), t.name + ' 선택', () => this.setState({ picked: picked.includes(t.name) ? picked.filter((n) => n !== t.name) : [...picked, t.name] })) })),
 };
 }
 }
 
 // ---------- 화면 그리기: {{ }}, sc-if, sc-for 템플릿을 DOM으로 옮긴다 ----------
-const KEEP = ['theme', 'chart', 'cats', 'moved', 'out', 'off', 'brand'];
+const KEEP = ['theme', 'chart', 'cats', 'moved', 'out', 'off', 'brand', 'cafe'];
 const EVENTS = { onclick: 'click', onscroll: 'scroll', onmouseenter: 'mouseenter', onmouseleave: 'mouseleave' };
 const read = (path, s) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), s);
 const text = (t, s) => t.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, p) => read(p, s) ?? '');
@@ -531,8 +585,10 @@ addEventListener('mousemove', (e) => { if (held && e.buttons & 1 && Math.hypot(e
 addEventListener('mouseup', () => { held = null; });
 addEventListener('mousemove', (e) => { document.documentElement.style.cursor = e.clientY < 5 ? 'ns-resize' : ''; });
 addEventListener('dblclick', (e) => { if (e.target.closest('[data-drag]') && !e.target.closest('button')) app.call('maximize'); });
-addEventListener('keydown', (e) => { if (e.isComposing) return; if (e.key === 'Enter' && e.target.id === 'cat') return app.renderVals().addCat(); if (e.key !== 'Escape') return; const s = app.state; if (s.ask) app.renderVals().closeAsk(); else if (s.col) app.setState({ col: null }); else if (s.dlg && s.brand.set) app.setState({ dlg: false }); else if (!s.dlg) app.setState({ outOpen: false, set: false, added: null }); });
-const start = async () => { const got = await pywebview.api.state(); app = new Component(got.files, got.settings); app.state.version = got.version; draw(app); app.reveal(); const v = await app.call('check'); if (v) app.setState({ newVer: v, newNote: '새 버전이 있습니다' }); };
+addEventListener('keydown', (e) => { if (e.isComposing) return; if (e.key === 'Enter' && e.target.id === 'cat') return app.renderVals().addCat(); if (e.key !== 'Escape') return; const s = app.state; if (s.ask) app.renderVals().closeAsk(); else if (s.col) app.setState({ col: null }); else if (s.dlg && s.brand.set) app.setState({ dlg: false }); else if (!s.dlg) app.setState({ outOpen: false, allOpen: false, set: false, added: null }); });
+const start = async () => { const got = await pywebview.api.state(); app = new Component(got.files, got.settings); app.state.version = got.version; draw(app); app.reveal();
+// v2.3.0에서 생긴 카페 분류를 전부터 쓰던 분류 목록에 한 번만 넣는다. 지우면 다시 생기지 않는다
+if (!got.settings.cafe) { const l = app.state.cats, i = l.findIndex((x) => x.id === '식비') + 1 || l.length; app.setState({ cafe: true, ...(l.some((x) => x.id === '카페' || x.name.trim() === '카페') ? {} : { cats: [...l.slice(0, i), { id: '카페', name: '카페', fixed: false }, ...l.slice(i)] }) }); } const v = await app.call('check'); if (v) app.setState({ newVer: v, newNote: '새 버전이 있습니다' }); };
 if (window.pywebview?.api?.state) start(); else addEventListener('pywebviewready', start);
 </script>
 </html>
