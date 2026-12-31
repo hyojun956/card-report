@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 DATA = Path(os.environ.get("CARDREPORT_DIR") or Path(os.environ["LOCALAPPDATA"]) / "CardReport")
 NONE = "미분류"
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 LATEST = "https://api.github.com/repos/hyojun956/card-report/releases/latest"
 
 
@@ -252,6 +252,10 @@ class Store:
         self.put(self.files + [new])
         return {**base, "ok": True, "ym": ym, "state": "읽음", "text": text}
 
+    def merge(self, changes):
+        """휴대폰에서 바뀐 달만 바꾼다. 값이 없으면 다른 달로 옮겨진 것이다."""
+        self.put([f for f in self.files if f["ym"] not in changes] + [{"ym": ym, **f} for ym, f in changes.items() if f])
+
     def place(self, key, ym, replace):
         """겹쳐서 미뤄 둔 명세서를 고른 결제월에 넣는다."""
         if key not in self.pending or not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", ym) or (self.find(ym) and not replace):
@@ -397,6 +401,28 @@ class Api:
         with self._store.lock:
             return {"ok": self._store.move(old, ym), "files": self._store.view()}
 
+    def raw(self):
+        return self._store.files
+
+    def merge(self, changes):
+        with self._store.lock:
+            self._store.merge(changes)
+            return self._store.view()
+
+    def link(self):
+        """모바일 연동 정보. 없으면 None."""
+        return read_json(DATA / "sync.json", None)
+
+    def keep_link(self, rec):
+        write_json(DATA / "sync.json", rec)
+        return True
+
+    def qr(self, text):
+        """QR의 검은 칸을 그리는 SVG 경로와 한 변의 칸 수."""
+        import segno
+        rows = [list(r) for r in segno.make(text, error="m", micro=False).matrix]
+        return {"path": "".join(f"M{x} {y}h1v1h-1z" for y, r in enumerate(rows) for x, v in enumerate(r) if v), "size": len(rows)}
+
     def save(self, settings):
         with self._store.lock:
             old = self._store.settings
@@ -474,9 +500,11 @@ class Api:
 
 
 def page():
-    """창에는 파일 주소가 없어 함께 쓰는 스크립트를 본문에 끼워 넣는다."""
-    ui, common = ((HERE / n).read_text("utf-8") for n in ("ui.html", "common.js"))
-    return ui.replace('<script src="common.js"></script>', f"<script>{common}</script>")
+    """함께 쓰는 스크립트를 본문에 끼워 넣는다."""
+    ui = (HERE / "ui.html").read_text("utf-8")
+    for n in ("common.js", "sync.js"):
+        ui = ui.replace(f'<script src="{n}"></script>', f"<script>{(HERE / n).read_text('utf-8')}</script>")
+    return ui
 
 
 def message(text):
@@ -517,7 +545,9 @@ def main(updated=False):
     api, size = Api(store), store.settings.get("size") or {}
     brand = store.settings.get("brand") or {}
     dark = store.settings.get("theme") == "dark"
-    window = webview.create_window(brand.get("name") or "카드분석", html=page(), js_api=api,
+    DATA.mkdir(parents=True, exist_ok=True)
+    (DATA / "page.html").write_text(page(), "utf-8")  # 연동 암호화는 파일이나 https 주소로 연 화면에서만 된다
+    window = webview.create_window(brand.get("name") or "카드분석", url=(DATA / "page.html").as_uri(), js_api=api,
                                    width=size.get("w", 1200), height=size.get("h", 910), min_size=(860, 560),
                                    maximized=size.get("max", False), background_color="#16181d" if dark else "#ffffff")
     api._window = window
@@ -595,6 +625,8 @@ def test():
         assert not s.place(clash["id"], clash["ym"], False) and s.place(clash["id"], shift(clash["ym"], -1), False)
         assert not s.move(clash["ym"], shift(clash["ym"], -1)) and s.move(clash["ym"], "2024-02")
         assert [f["ym"] for f in Store(d).view()] == [shift(clash["ym"], -1), "2024-02"]
+        s.merge({"2024-02": None, "2024-03": {k: v for k, v in s.find("2024-02").items() if k != "ym"}})
+        assert [f["ym"] for f in Store(d).view()] == [shift(clash["ym"], -1), "2024-03"]
         (d / "settings.json").write_text("{깨짐", "utf-8")
         assert Store(d).settings == {} and list(d.glob("*.bad"))
         export_xlsx(d / "out.xlsx", [{"title": "사용건별", "rows": [["가맹점", "금액"], ["=1+1", 100]]}])
@@ -613,7 +645,9 @@ def test():
         assert not exe.with_suffix(".old").exists() and not exe.with_suffix(".new").exists()
     release = lambda tag, digest="sha256:ab": {"tag_name": tag, "assets": [{"name": "CardReport.exe", "browser_download_url": "u", "digest": digest}]}
     assert newer(release("v99.0.0")) == ("99.0.0", "u", "ab") and not newer(release("v" + VERSION)) and not newer(release("v1.10.0")) and not newer(release("v99.0.0", None))
-    assert classify("스타 벅스 강남점", load_rules()) == classify("동네커피 마트점", load_rules()) == "카페" and "const opinion" in page()
+    assert classify("스타 벅스 강남점", load_rules()) == classify("동네커피 마트점", load_rules()) == "카페" and "const opinion" in page() and "class Sync " in page()
+    code = Api(None).qr("https://example.com/#link=" + "a" * 43)
+    assert code["size"] >= 33 and code["path"].startswith("M0 0h1")
     if sys.stdout:
         print("테스트 통과")
 

@@ -1,0 +1,8 @@
+name = "card-report-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "card-report-sync"
+database_id = "ce4c85b2-28d5-45fd-911e-e271bc0ac94c"

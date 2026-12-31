@@ -4,6 +4,11 @@
 !card.py
 !ui.html
 !common.js
+!sync.js
+!server/
+!server/worker.js
+!server/schema.sql
+!server/wrangler.toml
 !web/
 !web/*.*
 !requirements.txt
