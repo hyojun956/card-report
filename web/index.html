@@ -209,10 +209,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <button type="button" onClick="{{ link.join }}" style="min-height: 52px; border: 0; border-radius: 14px; background: #4a4ad0; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: 700">연동하기</button>
 <button type="button" onClick="{{ closeSheet }}" style="min-height: 52px; border: 1px solid var(--edge); border-radius: 14px; background: transparent; color: var(--ink); font-family: inherit; font-size: 16px">취소</button>
 </sc-if>
+<sc-if value="{{ link.cam }}">
+<video ref="{{ link.video }}" aria-label="QR을 비추는 카메라 화면" autoplay muted playsinline style="width: 100%; aspect-ratio: 1; max-height: 52vh; object-fit: cover; border-radius: 14px; background: #000000"></video>
+<p style="margin: 0">PC 화면의 QR을 가운데에 크게 비추세요. 자동으로 읽습니다.</p>
+<div style="display: flex; gap: 8px"><button type="button" onClick="{{ link.shoot }}" style="flex: 1; min-height: 52px; border: 1px solid var(--edge); border-radius: 14px; background: transparent; color: var(--ink); font-family: inherit; font-size: 16px">사진으로 찍기</button><button type="button" onClick="{{ link.stop }}" style="flex: 1; min-height: 52px; border: 1px solid var(--edge); border-radius: 14px; background: transparent; color: var(--ink); font-family: inherit; font-size: 16px">취소</button></div>
+</sc-if>
 <sc-if value="{{ link.off }}">
-<ol style="margin: 0; padding-left: 22px"><li>PC 프로그램에서 설정을 열고 모바일 연동을 누릅니다.</li><li>아래 버튼을 눌러 PC 화면의 QR을 크게 찍습니다.</li></ol>
-<button type="button" onClick="{{ link.shoot }}" style="min-height: 52px; border: 0; border-radius: 14px; background: #4a4ad0; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: 700">QR 찍기</button>
-<p style="margin: 0; font-size: 14px; color: var(--dim)">내역은 휴대폰에서 암호화한 뒤 보내므로 서버에서는 읽을 수 없습니다. 이 앱은 찍은 사진을 저장하지 않습니다.</p>
+<ol style="margin: 0; padding-left: 22px"><li>PC 프로그램에서 설정을 열고 모바일 연동을 누릅니다.</li><li>아래 버튼을 눌러 PC 화면의 QR을 비춥니다. 카메라 사용을 물으면 허용하세요.</li></ol>
+<button type="button" onClick="{{ link.scan }}" style="min-height: 52px; border: 0; border-radius: 14px; background: #4a4ad0; color: #ffffff; font-family: inherit; font-size: 16px; font-weight: 700">QR 스캔</button>
+<sc-if value="{{ link.photo }}"><button type="button" onClick="{{ link.shoot }}" style="min-height: 52px; border: 1px solid var(--edge); border-radius: 14px; background: transparent; color: var(--ink); font-family: inherit; font-size: 16px">사진으로 찍기</button></sc-if>
+<p style="margin: 0; font-size: 14px; color: var(--dim)">내역은 휴대폰에서 암호화한 뒤 보내므로 서버에서는 읽을 수 없습니다. 카메라 화면은 저장하지 않습니다.</p>
 </sc-if>
 <sc-if value="{{ link.on }}">
 <b>PC와 연동 중</b>

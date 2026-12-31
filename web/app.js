@@ -93,14 +93,15 @@ const night = matchMedia('(prefers-color-scheme: dark)'), calm = matchMedia('(pr
 class App {
   chart = { current: null }; sheetRef = { current: null };
   constructor(files, set) {
-    this.state = { files, theme: null, chart: 'bar', cats: CATS, moved: {}, out: {}, off: [], brand: { ini: '카드', name: '카드분석' }, loose: {}, ...set, tab: 0, page: '', month: '', sheet: '', code: '', linkNote: '', group: 0, outTab: 0, q: '', only: '', sort: 0, picking: false, picked: [], target: [], newCat: '', span: '전체', item: '', added: [], more: false, ini: '', nm: '', err: '' };
+    this.state = { files, theme: null, chart: 'bar', cats: CATS, moved: {}, out: {}, off: [], brand: { ini: '카드', name: '카드분석' }, loose: {}, ...set, tab: 0, page: '', month: '', sheet: '', code: '', linkNote: '', cam: false, group: 0, outTab: 0, q: '', only: '', sort: 0, picking: false, picked: [], target: [], newCat: '', span: '전체', item: '', added: [], more: false, ini: '', nm: '', err: '' };
     this.state.month = this.months()[0] || '';
   }
   months() { return this.state.files.map((f) => f.ym).filter((m) => !this.state.off.includes(m)).sort().reverse(); }
   setState(p) {
     const prev = this.state; this.state = { ...prev, ...p };
     if (KEEP.some((k) => prev[k] !== this.state[k])) { save('settings', Object.fromEntries(KEEP.map((k) => [k, this.state[k]]))); this.sync.touch(); }
-    draw(this); const s = this.state, deep = s.sheet || s.page || s.tab;
+    if (this.state.cam && (this.state.sheet !== 'link' || this.state.code)) this.state.cam = false;
+    draw(this); if (!this.state.cam) this.stopCam(); const s = this.state, deep = s.sheet || s.page || s.tab;
     if (['month', 'tab', 'page', 'only', 'span'].some((k) => prev[k] !== s[k])) document.querySelector('main')?.scrollTo(0, 0);
     if (prev.month !== s.month || prev.tab !== s.tab || prev.files !== s.files) this.reveal();
     if (s.sheet && prev.sheet !== s.sheet) this.sheetRef.current?.focus();
@@ -123,12 +124,27 @@ class App {
       const live = files.map((f) => f.ym).filter((m) => !next.off.includes(m)).sort(); return this.take(files, { ...next, month: live.includes(s.month) ? s.month : live.at(-1) });
     },
   });
+  video = { current: null };
+  stopCam() { this.stream?.getTracks().forEach((t) => t.stop()); this.stream = null; }
+  async reader() { if (!window.jsQR) await new Promise((ok, no) => { const el = document.createElement('script'); el.src = 'jsqr.min.js'; el.onload = ok; el.onerror = no; document.head.append(el); }); }
+  // 카메라에 비춘 QR을 읽을 때까지 가운데를 되풀이해 본다
+  async live() {
+    this.setState({ cam: true, linkNote: '' }); let stream;
+    try { await this.reader(); stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } } }); }
+    catch (e) { return this.setState({ cam: false, linkNote: e.name === 'NotAllowedError' ? '카메라 사용이 막혀 있습니다. 휴대폰 설정에서 이 앱이나 브라우저의 카메라를 허용하거나, 사진으로 찍으세요.' : '카메라를 열지 못했습니다. 사진으로 찍으세요.' }); }
+    this.stopCam(); this.stream = stream; if (!this.state.cam) return this.stopCam(); // 기다리는 사이 닫았다
+    const v = this.video.current, cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }); v.srcObject = stream; v.play().catch(() => {}); let n = 0;
+    while (this.stream === stream) {
+      const side = Math.min(v.videoWidth, v.videoHeight);
+      if (side) { const cut = side * (n++ % 2 ? 0.6 : 1), size = cv.width = cv.height = Math.min(800, Math.round(cut)); g.drawImage(v, (v.videoWidth - cut) / 2, (v.videoHeight - cut) / 2, cut, cut, 0, 0, size, size); const got = jsQR(g.getImageData(0, 0, size, size).data, size, size)?.data, code = linkOf(got || ''); if (code) return this.setState({ code, linkNote: '' }); if (got && !this.state.linkNote) this.setState({ linkNote: '카드분석의 모바일 연동 QR이 아닙니다.' }); }
+      await new Promise((r) => setTimeout(r, 120));
+    }
+  }
   // 사진 크기에 따라 못 읽을 때가 있어 몇 가지 크기로 다시 본다
   async scan(file) {
-    this.setState({ sheet: 'link', code: '', linkNote: 'QR을 읽는 중' }); let code = '';
+    this.setState({ sheet: 'link', code: '', cam: false, linkNote: 'QR을 읽는 중' }); let code = '';
     try {
-      if (!window.jsQR) await new Promise((ok, no) => { const el = document.createElement('script'); el.src = 'jsqr.min.js'; el.onload = ok; el.onerror = no; document.head.append(el); });
-      const im = await createImageBitmap(file), cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+      await this.reader(); const im = await createImageBitmap(file), cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
       for (const size of [1000, 1600, 600]) { const k = Math.min(1, size / Math.max(im.width, im.height)); cv.width = im.width * k; cv.height = im.height * k; g.drawImage(im, 0, 0, cv.width, cv.height); code = linkOf(jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height)?.data || ''); if (code) break; }
     } catch { return this.setState({ linkNote: '사진을 읽지 못했습니다. 인터넷 연결을 확인하고 다시 찍으세요.' }); }
     this.setState(code ? { code, linkNote: '' } : { linkNote: '모바일 연동 QR을 찾지 못했습니다. QR이 화면에 크게 나오도록 다시 찍으세요.' });
@@ -183,7 +199,7 @@ class App {
     const base = {
       c, scheme: dark ? 'dark' : 'light', isStart: start, isApp: !start, needInstall: start && !installed, icon: icon(s.brand.ini), pickXls: () => $('xls').click(), pickPc: () => $('pc').click(), dialog: this.sheetRef,
       openLink: () => set({ sheet: 'link', code: '', linkNote: '' }), isLink: s.sheet === 'link',
-      link: { ask: !!s.code, off: !s.code && this.sync.phase === 'off', on: !s.code && this.sync.phase === 'on', text: s.linkNote || this.sync.text, browser: /iPhone|iPad/.test(navigator.userAgent) && !installed, shoot: () => $('qr').click(), now: () => this.sync.fast(), leave: () => confirm('이 휴대폰의 연동을 끊을까요? 내역은 그대로 남습니다.') && this.sync.leave(false), join: () => { const code = s.code; set({ code: '', linkNote: '' }); this.sync.join(code); } },
+      link: { ask: !!s.code, cam: s.cam, video: this.video, scan: () => this.live(), stop: () => set({ cam: false, linkNote: '' }), photo: !!s.linkNote, off: !s.code && !s.cam && this.sync.phase === 'off', on: !s.code && this.sync.phase === 'on', text: s.linkNote || this.sync.text, browser: /iPhone|iPad/.test(navigator.userAgent) && !installed, shoot: () => $('qr').click(), now: () => this.sync.fast(), leave: () => confirm('이 휴대폰의 연동을 끊을까요? 내역은 그대로 남습니다.') && this.sync.leave(false), join: () => { const code = s.code; set({ code: '', linkNote: '' }); this.sync.join(code); } },
       closeSheet: () => set({ sheet: '', code: '', newCat: '', item: '', added: [] }), sheet: s.sheet, isOut: false, isCat: false, isItem: false, isAdd: s.sheet === 'add', isAdded: s.sheet === 'added', isBrand: s.sheet === 'brand', sheetTitle: s.sheet === 'link' ? 'PC 연동' : s.sheet === 'add' ? '파일 추가' : s.sheet === 'brand' ? '앱 이름과 아이콘' : '파일 추가 결과',
       openBrand: () => set({ sheet: 'brand', ini: s.brand.ini, nm: s.brand.name, err: '' }), draft: icon(ini), ini: s.ini, nm: s.nm, err: s.err, setIni: (e) => set({ ini: e.target.value, err: '' }), setNm: (e) => set({ nm: e.target.value }), saveBrand: () => (/^[A-Z0-9가-힣]{1,3}$/.test(ini) ? set({ sheet: '', brand: { set: true, ini, name: s.nm.trim() || ini + "'s 카드분석" } }) : set({ err: '아이콘 글자는 영문·숫자·한글 1~3자로 입력하세요' })),
       addRows: s.added.map((a, i) => ({ name: a.name, state: a.state, text: a.text, ink: a.ok ? c.ink : c.up, ym: a.ym, wait: !!a.wait, can: !!a.ym, aria: a.name + ' 결제월', putText: s.files.some((f) => f.ym === a.ym) ? '기존 내역 바꾸기' : '이 달로 넣기', put: () => this.place(i), set: (e) => this.place(i, e.target.value), pays: a.ym ? [...new Set([a.ym, ...Array.from({ length: 25 }, (_, n) => shift(a.wait?.ym || a.ym, 12 - n))])].sort().reverse().map((id) => ({ id, name: monthName(id) })) : [] })),
