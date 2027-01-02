@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 DATA = Path(os.environ.get("CARDREPORT_DIR") or Path(os.environ["LOCALAPPDATA"]) / "CardReport")
 NONE = "미분류"
-VERSION = "2.5.0"
+VERSION = "2.6.0"
 LATEST = "https://api.github.com/repos/hyojun956/card-report/releases/latest"
 
 
